@@ -1,81 +1,81 @@
 # MXB_DLSS — NVIDIA DLSS 4 Plugin for MX Bikes (OpenGL → D3D11 Interop)
 
-> **Estado: Beta / WIP (se busca ayuda de la comunidad)**  
-> Plugin nativo `.dlo` (x64) para **MX Bikes** (Beta 21+) que inyecta **NVIDIA DLSS Super Resolution / DLAA** sobre el motor OpenGL de PiBoSo, con un menú interactivo en tiempo real (**F6**).
+> **Status: Beta / WIP (Community contributions welcome!)**  
+> Native 64-bit `.dlo` output plugin for **MX Bikes** (Beta 21+) that brings **NVIDIA DLSS Super Resolution / DLAA** to PiBoSo's OpenGL engine, complete with a real-time in-game menu (**F6**).
 
 ---
 
-## Qué funciona actualmente
+## What Currently Works
 
-- Carga nativa como plugin oficial de MX Bikes (`MXB_DLSS.dlo` en `plugins\`).
-- Puente **OpenGL ↔ DirectX 11 (`WGL_NV_DX_interop2`) ↔ NVIDIA NGX DLSS** (probado con **DLSS 4 v310.9 / Transformer Preset K** en RTX 4070).
-- Menú in-game (**Dear ImGui**) activado con **F6**:
-  - Presets de resolución: **Off (Nativo)**, **Ultra Performance (33%)**, **Performance (50%)**, **Balanced (58%)**, **Quality (67%)**, **Ultra Quality (77%)**, **DLAA (100%)** y **Custom (33%–100%)**.
-  - Selector de perfil DLSS (`Default`, `Preset A–F`, `Preset J/K Transformer`).
-  - Pase de nitidez **CAS** sobre la salida de DLSS 4.
-  - Escalado dinámico de FBOs internos 3D/post-procesado y restauración automática al salir a menú (`RunInit` / `RunDeinit`).
-  - Captura de profundidad 3D (`fbo=65` / `fbo=17`), Halton sub-pixel jitter, vectores de movimiento de cámara con máscara para manillar/manos, y controles de calibración en vivo (`Inv MV X/Y`, `Inv JX/JY`, `Intensidad MV`, traza OpenGL de 1 frame).
-  - Fallback automático **OpenGL CAS** si se compila sin el SDK de NVIDIA DLSS o sin GPU RTX.
-- Configuración y logs persistentes en `Documentos\PiBoSo\MX Bikes\MXB_DLSS.ini` y `MXB_DLSS.log` (compatible con OneDrive).
-
----
-
-## Qué falta pulir (¡PRs e issues bienvenidos!)
-
-1. **Estabilidad temporal en movimiento rápido**: Actualmente los vectores de movimiento se reconstruyen solo desde cámara + profundidad (`GL_MODELVIEW_MATRIX` + `glFrustum`). En giros rápidos y sobre objetos dinámicos (ruedas, otros pilotos, suspensión) puede aparecer ghosting o desenfoque temporal.
-2. **Integración más limpia con Graphics Overhaul (F5)**: Ejecutar DLSS idealmente antes del post-procesado (bloom/tonemapping) en lugar de al final del frame en `FBO 0`.
-3. **Separación más consistente del HUD 2D y cursor** en todos los modos/pantallas.
+- Native MX Bikes plugin loading (`MXB_DLSS.dlo` inside `plugins\`).
+- **OpenGL ↔ DirectX 11 (`WGL_NV_DX_interop2`) ↔ NVIDIA NGX DLSS** VRAM bridge (tested with **DLSS 4 v310.9 / Transformer Preset K** on an RTX 4070).
+- In-game **Dear ImGui** overlay toggled with **F6**:
+  - Resolution presets: **Off (Native)**, **Ultra Performance (33%)**, **Performance (50%)**, **Balanced (58%)**, **Quality (67%)**, **Ultra Quality (77%)**, **DLAA (100%)**, and **Custom (33%–100%)**.
+  - DLSS render profile selector (`Default`, `Preset A–F`, `Preset J/K Transformer`).
+  - Post-DLSS **CAS** sharpening pass (since DLSS 4 deprecated built-in `InSharpness`).
+  - Dynamic scaling of fullscreen internal 3D/post-process FBOs (`fbo=65`, `fbo=17`, etc.) with automatic restoration when switching back to `Off` or leaving the track (`RunInit` / `RunDeinit`).
+  - 3D depth extraction (including MSAA depth resolve), Halton sub-pixel projection jitter, depth-reconstructed camera motion vectors with a first-person handlebar/hands depth mask, live calibration toggles (`Inv MV X/Y`, `Inv JX/JY`, `MV Intensity`), and a 1-frame OpenGL pipeline tracer.
+  - Automatic **OpenGL CAS** fallback upscaler when built without the NVIDIA DLSS SDK or running on non-RTX GPUs.
+- Persistent config & logs saved in `Documents\PiBoSo\MX Bikes\MXB_DLSS.ini` and `MXB_DLSS.log` (OneDrive-aware).
 
 ---
 
-## Instalación rápida (para probar el plugin compilado)
+## Known Issues / Help Wanted (PRs & Issues Welcome!)
 
-1. Descarga `MXB_DLSS.dlo` desde la sección **Releases** de este repositorio y cópialo en:
+1. **Temporal stability during fast motion**: Motion vectors are currently reconstructed from camera matrices + depth only (`GL_MODELVIEW_MATRIX` + `glFrustum`). Fast camera turns and dynamic objects (wheels, suspension, other riders) can show temporal smearing or ghosting.
+2. **Cleaner integration with Graphics Overhaul (F5)**: Ideally DLSS should run *before* Graphics Overhaul's post-processing chain (bloom/tonemapping) instead of at the end of the frame on `FBO 0`.
+3. **More consistent 2D HUD / cursor separation** across all screens and resolutions.
+
+---
+
+## Quick Installation (Pre-built Release)
+
+1. Download `MXB_DLSS.dlo` from the **Releases** page and place it in:
    ```text
    C:\Program Files (x86)\Steam\steamapps\common\MX Bikes\plugins\MXB_DLSS.dlo
    ```
-2. Descarga **`nvngx_dlss.dll`** desde el repositorio oficial de [NVIDIA DLSS SDK](https://github.com/NVIDIA/DLSS) (`lib/Windows_x86_64/rel/nvngx_dlss.dll`) y cópialo junto a `mxbikes.exe`:
+2. Download **`nvngx_dlss.dll`** from the official [NVIDIA DLSS SDK](https://github.com/NVIDIA/DLSS) (`lib/Windows_x86_64/rel/nvngx_dlss.dll`) and place it next to `mxbikes.exe`:
    ```text
    C:\Program Files (x86)\Steam\steamapps\common\MX Bikes\nvngx_dlss.dll
    ```
-3. Asegúrate de tener instalado **Microsoft Visual C++ Redistributable (x64)** y drivers NVIDIA RTX actualizados.
-4. Abre MX Bikes, entra a pista y presiona **F6**.
+3. Make sure you have an **NVIDIA RTX GPU**, up-to-date drivers, and **Microsoft Visual C++ Redistributable (x64)** installed.
+4. Launch MX Bikes, load onto a track, and press **F6**.
 
 ---
 
-## Cómo compilar desde el código fuente
+## Building from Source
 
-### Requisitos
-- Windows 10/11 x64
-- **Visual Studio 2026** (o **Visual Studio 2022** / Build Tools) con la carga de trabajo **Desktop development with C++**
-- **CMake 4.2+** (para VS 2026) o **CMake 3.21+** (para VS 2022)
+### Requirements
+- Windows 10/11 (x64)
+- **Visual Studio 2026** (or **Visual Studio 2022** / Build Tools) with the **Desktop development with C++** workload
+- **CMake 4.2+** (for VS 2026) or **CMake 3.21+** (for VS 2022)
 - **Git**
-- [NVIDIA DLSS SDK](https://github.com/NVIDIA/DLSS) clonado en `C:\SDKs\DLSS`
+- [NVIDIA DLSS SDK](https://github.com/NVIDIA/DLSS) cloned to `C:\SDKs\DLSS`
 
-### Compilación (PowerShell)
+### Build Steps (PowerShell)
 
 ```powershell
-# 1. Clonar NVIDIA DLSS SDK (solo última versión, ~250 MB)
+# 1. Shallow-clone NVIDIA DLSS SDK (~250 MB)
 mkdir C:\SDKs
 git clone --depth 1 https://github.com/NVIDIA/DLSS.git C:\SDKs\DLSS
 
-# 2. Configurar y compilar (Visual Studio 2026)
+# 2. Configure and build (Visual Studio 2026)
 cmake --preset vs2026-x64-dlss
 cmake --build --preset vs2026-dlss-release
 
-# (Si usas Visual Studio 2022, usa: vs2022-x64-dlss y vs2022-dlss-release)
-# (Para compilar sin NVIDIA DLSS SDK usando solo OpenGL CAS: vs2026-x64-cas y vs2026-cas-release)
+# (For Visual Studio 2022, use: vs2022-x64-dlss and vs2022-dlss-release)
+# (To build without the NVIDIA DLSS SDK using OpenGL CAS fallback: vs2026-x64-cas and vs2026-cas-release)
 ```
 
-El plugin compilado se genera en `build-dlss\Release\MXB_DLSS.dlo`.
+The compiled plugin will be output to `build-dlss\Release\MXB_DLSS.dlo`.
 
 ---
 
-## Estructura del proyecto
+## Project Structure
 
-- `src/plugin_main.cpp` — Exportaciones nativas `.dlo` de MX Bikes (`GetModID`, `GetModDataVersion`, `GetInterfaceVersion`, `Startup`, `Shutdown`, `RunInit`, `RunDeinit`).
-- `src/gl_hooks.h/.cpp` — Hooks OpenGL (`MinHook`), redirección/escalado de FBOs, extracción de profundidad 3D, Halton jitter, shader de vectores de movimiento de cámara y trazador de 1 frame.
-- `src/dlss_bridge.h/.cpp` — Interoperabilidad `WGL_NV_DX_interop2` (OpenGL ↔ D3D11), inicialización/evaluación NVIDIA NGX DLSS y pase de nitidez CAS.
-- `src/overlay_ui.h/.cpp` — Menú ImGui activado con **F6** y barra compacta de FPS.
-- `src/config.h/.cpp` — Presets de resolución, secuencia de Halton y persistencia en `MXB_DLSS.ini`.
-- `src/gl_loader.h/.cpp` & `src/logger.h/.cpp` — Cargador de extensiones OpenGL/WGL y sistema de logs.
+- `src/plugin_main.cpp` — Native MX Bikes `.dlo` exports (`GetModID`, `GetModDataVersion`, `GetInterfaceVersion`, `Startup`, `Shutdown`, `RunInit`, `RunDeinit`).
+- `src/gl_hooks.h/.cpp` — OpenGL hooks (`MinHook`), FBO redirection & dynamic fullscreen FBO scaling, 3D depth extraction, Halton jitter, camera motion vector GLSL pass, and 1-frame pipeline tracer.
+- `src/dlss_bridge.h/.cpp` — `WGL_NV_DX_interop2` (OpenGL ↔ D3D11) bridge, NVIDIA NGX DLSS initialization/evaluation, and post-DLSS CAS sharpening pass.
+- `src/overlay_ui.h/.cpp` — F6 Dear ImGui configuration menu and compact FPS HUD.
+- `src/config.h/.cpp` — DLSS presets, Halton sequence, and `MXB_DLSS.ini` persistence.
+- `src/gl_loader.h/.cpp` & `src/logger.h/.cpp` — OpenGL/WGL extension loader and file logger.

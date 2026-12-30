@@ -9,36 +9,36 @@ namespace mxb_dlss {
 
 const char* GetPresetName(DlssQualityPreset preset) {
     switch (preset) {
-        case DlssQualityPreset::Off:              return "Off (Nativo)";
+        case DlssQualityPreset::Off:              return "Off (Native)";
         case DlssQualityPreset::UltraPerformance: return "Ultra Performance (33%)";
         case DlssQualityPreset::Performance:      return "Performance (50%)";
         case DlssQualityPreset::Balanced:         return "Balanced (58%)";
         case DlssQualityPreset::Quality:          return "Quality (67%)";
         case DlssQualityPreset::UltraQuality:     return "Ultra Quality (77%)";
-        case DlssQualityPreset::DLAA:             return "DLAA (100% Nativo)";
-        case DlssQualityPreset::Custom:           return "Custom (Personalizado)";
-        default:                                  return "Desconocido";
+        case DlssQualityPreset::DLAA:             return "DLAA (100% Native)";
+        case DlssQualityPreset::Custom:           return "Custom";
+        default:                                  return "Unknown";
     }
 }
 
 const char* GetPresetDescription(DlssQualityPreset preset) {
     switch (preset) {
         case DlssQualityPreset::Off:
-            return "Sin escalado. Renderizado nativo directo de MX Bikes.";
+            return "Upscaling disabled. Standard native MX Bikes rendering.";
         case DlssQualityPreset::UltraPerformance:
-            return "Escala 33.3% (3x). Recomendado para 4K/8K buscando maximos FPS.";
+            return "33.3% internal scale (3x). Best for 4K/8K targeting maximum FPS.";
         case DlssQualityPreset::Performance:
-            return "Escala 50.0% (2x). Gran ganancia de FPS con buena nitidez.";
+            return "50.0% internal scale (2x). Large FPS boost with solid clarity.";
         case DlssQualityPreset::Balanced:
-            return "Escala 58.0% (1.72x). Equilibrio entre rendimiento y detalle.";
+            return "58.0% internal scale (1.72x). Balance between performance and detail.";
         case DlssQualityPreset::Quality:
-            return "Escala 66.7% (1.5x). Mejor relacion calidad/rendimiento.";
+            return "66.7% internal scale (1.5x). Best quality-to-performance ratio.";
         case DlssQualityPreset::UltraQuality:
-            return "Escala 77.0% (1.3x). Muy cercano a nativo con impulso extra.";
+            return "77.0% internal scale (1.3x). Near-native detail with extra headroom.";
         case DlssQualityPreset::DLAA:
-            return "Escala 100%. Anti-aliasing por IA a resolucion nativa.";
+            return "100% native resolution with AI-powered anti-aliasing.";
         case DlssQualityPreset::Custom:
-            return "Factor de resolucion interna ajustable manualmente (33% - 100%).";
+            return "Manually adjustable internal render scale (33% - 100%).";
         default:
             return "";
     }
@@ -77,7 +77,7 @@ const char* GetBackendModeName(UpscalerBackendMode mode) {
     switch (mode) {
         case UpscalerBackendMode::Auto:              return "Auto (NGX DLSS -> GL CAS)";
         case UpscalerBackendMode::ForceNgxDlss:      return "NVIDIA NGX DLSS (D3D11 Interop)";
-        case UpscalerBackendMode::OpenGlCasFallback: return "OpenGL CAS Upscaler (Sin RTX)";
+        case UpscalerBackendMode::OpenGlCasFallback: return "OpenGL CAS Upscaler (Non-RTX)";
         default:                                     return "Auto";
     }
 }

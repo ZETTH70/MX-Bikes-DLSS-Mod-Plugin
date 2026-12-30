@@ -22,8 +22,8 @@ struct BridgeStatus {
     bool ngxAvailable = false;
     bool dxInteropAvailable = false;
     bool usingNgxDlss = false;
-    std::string gpuAdapterName = "Desconocida";
-    std::string statusMessage = "Sin inicializar";
+    std::string gpuAdapterName = "Unknown";
+    std::string statusMessage = "Uninitialized";
     uint32_t renderWidth = 0;
     uint32_t renderHeight = 0;
     uint32_t displayWidth = 0;

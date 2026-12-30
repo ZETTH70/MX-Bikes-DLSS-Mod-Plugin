@@ -173,9 +173,9 @@ void OverlayUI::DrawStartupToast() {
         ImGuiWindowFlags_NoInputs;
 
     if (ImGui::Begin("##MXB_DLSS_StartupToast", nullptr, flags)) {
-        ImGui::TextColored(ImVec4(0.55f, 0.85f, 0.10f, 1.0f), "MXB_DLSS cargado");
+        ImGui::TextColored(ImVec4(0.55f, 0.85f, 0.10f, 1.0f), "MXB_DLSS loaded");
         ImGui::SameLine();
-        ImGui::TextUnformatted("| Presiona F6 para abrir el menu de DLSS");
+        ImGui::TextUnformatted("| Press F6 to open DLSS menu");
     }
     ImGui::End();
 }
@@ -193,7 +193,7 @@ void OverlayUI::DrawMiniHud(const FrameMetrics& metrics, const BridgeStatus& bri
     if (ImGui::Begin("##MXB_DLSS_MiniHUD", nullptr, flags)) {
         const PluginConfig& cfg = ConfigManager::Get().Config();
         const char* tag = (!cfg.enabled || cfg.qualityPreset == DlssQualityPreset::Off)
-            ? "NATIVO"
+            ? "NATIVE"
             : (bridgeStatus.usingNgxDlss ? "DLSS" : "GL-CAS");
 
         ImGui::TextColored(ImVec4(0.55f, 0.85f, 0.10f, 1.0f), "MXB %s", tag);
@@ -228,23 +228,23 @@ void OverlayUI::DrawMainWindow(const FrameMetrics& metrics, const BridgeStatus& 
         : ImVec4(0.95f, 0.72f, 0.20f, 1.0f);
 
     ImGui::Text("GPU: %s", bridgeStatus.gpuAdapterName.c_str());
-    ImGui::TextColored(activeColor, "Estado: %s", bridgeStatus.statusMessage.c_str());
-    ImGui::Text("Resolucion interna: %ux%u (%.0f%%)  ->  Salida: %ux%u",
+    ImGui::TextColored(activeColor, "Status: %s", bridgeStatus.statusMessage.c_str());
+    ImGui::Text("Internal resolution: %ux%u (%.0f%%)  ->  Output: %ux%u",
                 metrics.renderWidth, metrics.renderHeight, metrics.scalePercent,
                 metrics.displayWidth, metrics.displayHeight);
-    ImGui::Text("Rendimiento: %.1f FPS (%.2f ms)", metrics.fps, metrics.frameTimeMs);
+    ImGui::Text("Performance: %.1f FPS (%.2f ms)", metrics.fps, metrics.frameTimeMs);
 
     ImGui::Separator();
 
     // Master enable switch
-    if (ImGui::Checkbox("Activar Upscaling / DLSS", &cfg.enabled)) {
+    if (ImGui::Checkbox("Enable Upscaling / DLSS", &cfg.enabled)) {
         ConfigManager::Get().MarkDirty();
         GlHooks::Get().RequestHistoryReset();
     }
 
     // Resolution / Quality Presets
     ImGui::Spacing();
-    ImGui::TextUnformatted("Preset de DLSS (Resolucion interna):");
+    ImGui::TextUnformatted("DLSS Preset (Internal Resolution):");
 
     const int presetCount = static_cast<int>(DlssQualityPreset::Count);
     const int columns = 2;
@@ -281,25 +281,25 @@ void OverlayUI::DrawMainWindow(const FrameMetrics& metrics, const BridgeStatus& 
     // Custom resolution slider
     if (cfg.qualityPreset == DlssQualityPreset::Custom) {
         int pct = static_cast<int>(cfg.customRenderScale * 100.0f + 0.5f);
-        if (ImGui::SliderInt("Escala personalizada (%)", &pct, 33, 100, "%d%%")) {
+        if (ImGui::SliderInt("Custom scale (%)", &pct, 33, 100, "%d%%")) {
             cfg.customRenderScale = static_cast<float>(pct) / 100.0f;
             ConfigManager::Get().MarkDirty();
             GlHooks::Get().RequestHistoryReset();
         }
         const RenderResolution preview = ComputeRenderResolution(
             metrics.displayWidth, metrics.displayHeight, DlssQualityPreset::Custom, cfg.customRenderScale);
-        ImGui::TextDisabled("Preview resolucion: %ux%u", preview.width, preview.height);
+        ImGui::TextDisabled("Preview resolution: %ux%u", preview.width, preview.height);
     }
 
     ImGui::Spacing();
-    if (ImGui::SliderFloat("Nitidez (Sharpness)", &cfg.sharpness, 0.0f, 1.0f, "%.2f")) {
+    if (ImGui::SliderFloat("Sharpness (CAS)", &cfg.sharpness, 0.0f, 1.0f, "%.2f")) {
         ConfigManager::Get().MarkDirty();
     }
 
     // Advanced settings
-    if (ImGui::CollapsingHeader("Opciones avanzadas")) {
+    if (ImGui::CollapsingHeader("Advanced Settings")) {
         int profileIdx = static_cast<int>(cfg.renderProfile);
-        if (ImGui::BeginCombo("Perfil DLSS (CNN / Transformer)", GetRenderProfileName(cfg.renderProfile))) {
+        if (ImGui::BeginCombo("DLSS Profile (CNN / Transformer)", GetRenderProfileName(cfg.renderProfile))) {
             for (int i = 0; i < static_cast<int>(DlssRenderProfile::Count); ++i) {
                 const auto p = static_cast<DlssRenderProfile>(i);
                 const bool isSel = (profileIdx == i);
@@ -314,7 +314,7 @@ void OverlayUI::DrawMainWindow(const FrameMetrics& metrics, const BridgeStatus& 
         }
 
         int backendIdx = static_cast<int>(cfg.backendMode);
-        if (ImGui::BeginCombo("Motor de escalado", GetBackendModeName(cfg.backendMode))) {
+        if (ImGui::BeginCombo("Upscaler Backend", GetBackendModeName(cfg.backendMode))) {
             for (int i = 0; i < static_cast<int>(UpscalerBackendMode::Count); ++i) {
                 const auto b = static_cast<UpscalerBackendMode>(i);
                 const bool isSel = (backendIdx == i);
@@ -337,7 +337,7 @@ void OverlayUI::DrawMainWindow(const FrameMetrics& metrics, const BridgeStatus& 
             ImGui::SameLine();
             ImGui::Checkbox("Inv JY", &cfg.invertJitterY);
         }
-        if (ImGui::Checkbox("Vectores de movimiento de camara (Depth)", &cfg.enableCameraMotionVectors)) {
+        if (ImGui::Checkbox("Camera Motion Vectors (Depth)", &cfg.enableCameraMotionVectors)) {
             ConfigManager::Get().MarkDirty();
         }
         if (cfg.enableCameraMotionVectors) {
@@ -345,36 +345,36 @@ void OverlayUI::DrawMainWindow(const FrameMetrics& metrics, const BridgeStatus& 
             ImGui::Checkbox("Inv MV X", &cfg.invertMvX);
             ImGui::SameLine();
             ImGui::Checkbox("Inv MV Y", &cfg.invertMvY);
-            ImGui::SliderFloat("Intensidad MV", &cfg.mvScale, 0.0f, 1.5f, "%.2f");
-            ImGui::SliderFloat("Mascara manillar/manos (Depth)", &cfg.cockpitDepthCutoff, 0.80f, 0.99f, "%.3f");
+            ImGui::SliderFloat("MV Intensity", &cfg.mvScale, 0.0f, 1.5f, "%.2f");
+            ImGui::SliderFloat("Cockpit/Hands Mask (Depth)", &cfg.cockpitDepthCutoff, 0.80f, 0.99f, "%.3f");
         }
-        if (ImGui::Checkbox("Mantener HUD 2D a resolucion nativa (glOrtho)", &cfg.detectHudOrthoPass)) {
+        if (ImGui::Checkbox("Keep 2D HUD at native resolution (glOrtho)", &cfg.detectHudOrthoPass)) {
             ConfigManager::Get().MarkDirty();
         }
-        if (ImGui::Checkbox("Solo activar en pista (Menu principal nativo)", &cfg.onlyActiveOnTrack)) {
-            ConfigManager::Get().MarkDirty();
-            GlHooks::Get().RequestHistoryReset();
-        }
-        if (ImGui::Checkbox("Escalar FBOs 3D internos (Ganancia real de FPS)", &cfg.scaleInternal3dFbos)) {
+        if (ImGui::Checkbox("Only active on track (Native main menu)", &cfg.onlyActiveOnTrack)) {
             ConfigManager::Get().MarkDirty();
             GlHooks::Get().RequestHistoryReset();
         }
-        ImGui::Checkbox("Mostrar barra compacta FPS / DLSS", &cfg.showMiniFpsHud);
+        if (ImGui::Checkbox("Scale internal 3D FBOs (Real GPU FPS gain)", &cfg.scaleInternal3dFbos)) {
+            ConfigManager::Get().MarkDirty();
+            GlHooks::Get().RequestHistoryReset();
+        }
+        ImGui::Checkbox("Show compact FPS / DLSS bar", &cfg.showMiniFpsHud);
 
-        ImGui::TextDisabled("Diagnostico: Pista=%s | FBOs=%u | Cam=%s | Depth=%s | Jitter=%s",
-                            metrics.onTrack ? "Si" : "Menu",
+        ImGui::TextDisabled("Diagnostics: Track=%s | FBOs=%u | Cam=%s | Depth=%s | Jitter=%s",
+                            metrics.onTrack ? "Yes" : "Menu",
                             metrics.scaledInternalFboCount,
                             metrics.cameraMatrixCaptured ? "OK" : "No",
-                            metrics.depthBufferPopulated ? "OK" : "Vacio",
+                            metrics.depthBufferPopulated ? "OK" : "Empty",
                             metrics.jitterApplied ? "OK" : "Off");
 
-        if (ImGui::Button("Capturar traza OpenGL (1 frame al log)")) {
+        if (ImGui::Button("Capture OpenGL trace (1 frame to log)")) {
             GlHooks::Get().RequestFrameTrace();
         }
     }
 
     ImGui::Separator();
-    if (ImGui::Button("Guardar config (MXB_DLSS.ini)")) {
+    if (ImGui::Button("Save config (MXB_DLSS.ini)")) {
         if (ConfigManager::Get().Save()) {
             m_savedToastTimer = 2.5f;
         }
@@ -384,12 +384,12 @@ void OverlayUI::DrawMainWindow(const FrameMetrics& metrics, const BridgeStatus& 
         GlHooks::Get().RequestHistoryReset();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cerrar (F6)")) {
+    if (ImGui::Button("Close (F6)")) {
         ToggleMenu();
     }
 
     if (m_savedToastTimer > 0.0f) {
-        ImGui::TextColored(ImVec4(0.50f, 0.85f, 0.10f, 1.0f), "Configuracion guardada en MXB_DLSS.ini");
+        ImGui::TextColored(ImVec4(0.50f, 0.85f, 0.10f, 1.0f), "Configuration saved to MXB_DLSS.ini");
     }
 
     ImGui::End();

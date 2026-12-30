@@ -155,7 +155,7 @@ bool DlssBridge::Init(const std::wstring& pluginDataDir) {
             InitNgx(pluginDataDir);
         }
     } else {
-        m_status.statusMessage = "WGL_NV_DX_interop2 no disponible (usando OpenGL CAS)";
+        m_status.statusMessage = "WGL_NV_DX_interop2 unavailable (using OpenGL CAS)";
         Logger::Warn("%s", m_status.statusMessage.c_str());
     }
 
@@ -217,7 +217,7 @@ bool DlssBridge::InitGlCasFallback() {
 bool DlssBridge::InitD3D11AndInterop() {
     Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
     if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) {
-        m_status.statusMessage = "Error creando DXGIFactory1";
+        m_status.statusMessage = "Failed to create DXGIFactory1";
         Logger::Error("%s", m_status.statusMessage.c_str());
         return false;
     }
@@ -258,14 +258,14 @@ bool DlssBridge::InitD3D11AndInterop() {
         &m_d3dContext);
 
     if (FAILED(hr)) {
-        m_status.statusMessage = "Error creando ID3D11Device para interop";
+        m_status.statusMessage = "Failed to create ID3D11Device for interop";
         Logger::Error("D3D11CreateDevice failed: 0x%08X", static_cast<unsigned>(hr));
         return false;
     }
 
     m_wglDxDevice = Gl().wglDXOpenDeviceNV(m_d3dDevice.Get());
     if (!m_wglDxDevice) {
-        m_status.statusMessage = "wglDXOpenDeviceNV fallo (GPU no NVIDIA o driver incompatible)";
+        m_status.statusMessage = "wglDXOpenDeviceNV failed (non-NVIDIA GPU or incompatible driver)";
         Logger::Warn("%s", m_status.statusMessage.c_str());
         return false;
     }
@@ -312,7 +312,7 @@ bool DlssBridge::InitNgx(const std::wstring& pluginDataDir) {
 
     if (NVSDK_NGX_FAILED(res)) {
         m_status.ngxAvailable = false;
-        m_status.statusMessage = "NGX Init fallo (verifica GPU RTX, driver y nvngx_dlss.dll)";
+        m_status.statusMessage = "NGX Init failed (check RTX GPU, driver, and nvngx_dlss.dll)";
         Logger::Warn("NVSDK_NGX_D3D11_Init failed: 0x%08X", static_cast<unsigned>(res));
         return false;
     }
@@ -321,7 +321,7 @@ bool DlssBridge::InitNgx(const std::wstring& pluginDataDir) {
     res = NVSDK_NGX_D3D11_GetCapabilityParameters(&m_ngxParams);
     if (NVSDK_NGX_FAILED(res) || !m_ngxParams) {
         m_status.ngxAvailable = false;
-        m_status.statusMessage = "No se pudieron obtener parametros NGX";
+        m_status.statusMessage = "Failed to query NGX capability parameters";
         Logger::Warn("NVSDK_NGX_D3D11_GetCapabilityParameters failed: 0x%08X", static_cast<unsigned>(res));
         return false;
     }
@@ -338,19 +338,19 @@ bool DlssBridge::InitNgx(const std::wstring& pluginDataDir) {
 
     if (!dlssAvailable) {
         m_status.ngxAvailable = false;
-        m_status.statusMessage = "DLSS no disponible (revisa MXB_DLSS.log para FeatureInitResult)";
+        m_status.statusMessage = "DLSS unavailable (see MXB_DLSS.log for FeatureInitResult)";
         Logger::Warn("%s", m_status.statusMessage.c_str());
         return false;
     }
 
     m_status.ngxAvailable = true;
-    m_status.statusMessage = "NVIDIA NGX DLSS listo";
+    m_status.statusMessage = "NVIDIA NGX DLSS ready";
     Logger::Info("NVIDIA NGX DLSS initialized successfully.");
     return true;
 #else
     (void)pluginDataDir;
     m_status.ngxAvailable = false;
-    m_status.statusMessage = "Compilado sin NVIDIA DLSS SDK (usando OpenGL CAS fallback)";
+    m_status.statusMessage = "Built without NVIDIA DLSS SDK (using OpenGL CAS fallback)";
     Logger::Info("%s", m_status.statusMessage.c_str());
     return false;
 #endif
@@ -490,7 +490,7 @@ bool DlssBridge::RecreateNgxDlssFeature(
     if (NVSDK_NGX_FAILED(res)) {
         Logger::Error("NGX_D3D11_CREATE_DLSS_EXT failed: 0x%08X (%ux%u -> %ux%u)",
                       static_cast<unsigned>(res), renderW, renderH, displayW, displayH);
-        m_status.statusMessage = "Error creando instancia DLSS";
+        m_status.statusMessage = "Failed to create DLSS feature instance";
         return false;
     }
 
@@ -544,20 +544,20 @@ bool DlssBridge::EnsureConfigured(
         if (RecreateInteropResources(renderWidth, renderHeight, displayWidth, displayHeight) &&
             RecreateNgxDlssFeature(renderWidth, renderHeight, displayWidth, displayHeight, cfg)) {
             m_status.usingNgxDlss = true;
-            m_status.statusMessage = "Activo: NVIDIA NGX DLSS";
+            m_status.statusMessage = "Active: NVIDIA NGX DLSS";
             return true;
         }
     }
 
     m_status.usingNgxDlss = false;
     if (cfg.backendMode == UpscalerBackendMode::ForceNgxDlss) {
-        m_status.statusMessage = "NGX DLSS forzado no disponible";
+        m_status.statusMessage = "Forced NGX DLSS unavailable";
         return false;
     }
 
     m_status.statusMessage = m_status.ngxCompiledIn
-        ? "Activo: OpenGL CAS Fallback"
-        : "Activo: OpenGL CAS (Compila con DLSS SDK para RTX DLSS)";
+        ? "Active: OpenGL CAS Fallback"
+        : "Active: OpenGL CAS (Build with DLSS SDK for RTX DLSS)";
     return true;
 }
 
