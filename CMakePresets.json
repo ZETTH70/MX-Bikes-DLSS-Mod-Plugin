@@ -1,0 +1,86 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "vs2026-x64-dlss",
+      "displayName": "VS 2026 x64 (NVIDIA NGX DLSS)",
+      "description": "Compila MXB_DLSS.dlo con Visual Studio 2026 y NVIDIA DLSS SDK en C:/SDKs/DLSS",
+      "generator": "Visual Studio 18 2026",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build-dlss",
+      "cacheVariables": {
+        "DLSS_SDK_DIR": "C:/SDKs/DLSS"
+      }
+    },
+    {
+      "name": "vs2026-x64-cas",
+      "displayName": "VS 2026 x64 (OpenGL CAS Fallback)",
+      "description": "Compila MXB_DLSS.dlo con Visual Studio 2026 sin NVIDIA DLSS SDK",
+      "generator": "Visual Studio 18 2026",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build-cas"
+    },
+    {
+      "name": "vs2022-x64-dlss",
+      "displayName": "VS 2022 x64 (NVIDIA NGX DLSS)",
+      "description": "Compila MXB_DLSS.dlo con Visual Studio 2022 y NVIDIA DLSS SDK en C:/SDKs/DLSS",
+      "generator": "Visual Studio 17 2022",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build-dlss",
+      "cacheVariables": {
+        "DLSS_SDK_DIR": "C:/SDKs/DLSS"
+      }
+    },
+    {
+      "name": "vs2022-x64-cas",
+      "displayName": "VS 2022 x64 (OpenGL CAS Fallback)",
+      "description": "Compila MXB_DLSS.dlo con Visual Studio 2022 sin NVIDIA DLSS SDK",
+      "generator": "Visual Studio 17 2022",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build-cas"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "vs2026-dlss-release",
+      "displayName": "Build VS 2026 Release (NVIDIA DLSS)",
+      "configurePreset": "vs2026-x64-dlss",
+      "configuration": "Release"
+    },
+    {
+      "name": "vs2026-cas-release",
+      "displayName": "Build VS 2026 Release (OpenGL CAS)",
+      "configurePreset": "vs2026-x64-cas",
+      "configuration": "Release"
+    },
+    {
+      "name": "vs2022-dlss-release",
+      "displayName": "Build VS 2022 Release (NVIDIA DLSS)",
+      "configurePreset": "vs2022-x64-dlss",
+      "configuration": "Release"
+    },
+    {
+      "name": "vs2022-cas-release",
+      "displayName": "Build VS 2022 Release (OpenGL CAS)",
+      "configurePreset": "vs2022-x64-cas",
+      "configuration": "Release"
+    }
+  ]
+}
